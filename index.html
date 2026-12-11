@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pilgrim Sahayata | Repaired Offline Database Prototype</title>
+<style>
+:root{--navy:#102b50;--blue:#1e5a91;--gold:#d49b2e;--green:#167b53;--ink:#1e293b;--muted:#64748b;--bg:#f3f6fa;--line:#dfe6ee;--red:#b54747}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Arial,sans-serif;color:var(--ink)}button,input,select,textarea{font:inherit}
+.topline{height:5px;background:linear-gradient(90deg,#f59e0b 0 33%,#fff 33% 66%,#13834c 66%)}
+header{background:white;padding:13px 4%;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:13px}.emblem{width:60px;height:60px;object-fit:contain}.brand h1{font-size:18px;margin:0;color:var(--navy)}.brand p{font-size:10px;color:var(--muted);letter-spacing:1px;margin:5px 0 0}
+.leaders{display:flex;gap:18px;align-items:center}.leader{display:flex;align-items:center;gap:8px}.leader img{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid #ead7ad}.leader b{font-size:11px;display:block;color:var(--navy)}.leader small{font-size:9px;color:var(--muted)}
+.notice{text-align:center;padding:8px;background:#fff4db;color:#815b0b;font-size:11px;border-bottom:1px solid #f0dfb9}
+.hero{background:linear-gradient(115deg,#102b50,#205b8d);color:white;padding:28px 5%}.hero-in{max-width:1180px;margin:auto}.eyebrow{font-size:10px;color:#f6d68d;letter-spacing:2px;font-weight:bold}.hero h2{font-size:29px;margin:9px 0}.hero p{font-size:13px;line-height:1.6;color:#dce8f5;max-width:760px;margin:0}
+.wrap{max-width:1180px;margin:22px auto;padding:0 18px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat,.panel,.mini{background:white;border:1px solid var(--line);border-radius:13px;box-shadow:0 5px 18px #15375b08}.stat{padding:15px}.stat span{font-size:11px;color:var(--muted)}.stat strong{display:block;font-size:25px;color:var(--navy);margin:7px 0}.stat em{font-size:10px;color:var(--green);font-style:normal}
+.nav{display:flex;gap:7px;overflow:auto;padding:17px 0 13px}.nav button{border:1px solid var(--line);background:white;color:#475569;border-radius:9px;padding:11px 13px;white-space:nowrap;font-size:12px;font-weight:bold;cursor:pointer}.nav button.active{background:var(--navy);color:white;border-color:var(--navy)}
+.panel{padding:21px;display:none}.panel.active{display:block}.heading{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:17px}.heading h3{margin:0;color:var(--navy);font-size:20px}.heading p{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:11px;font-weight:bold;color:#475569}.field input,.field select,.field textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:white;font-size:12px}.field textarea{min-height:75px;resize:vertical}.full{grid-column:1/-1}
+.btn{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color:white;font-size:12px;font-weight:bold;cursor:pointer}.btn.green{background:var(--green)}.btn.gold{background:#ad791a}.btn.light{background:#edf3f9;color:var(--navy);border:1px solid #d7e2ed}.btn.red{background:var(--red)}.btn:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.mini{padding:16px}.mini h4{margin:8px 0;color:var(--navy);font-size:14px}.mini p{font-size:11px;color:var(--muted);line-height:1.5;min-height:48px}
+.hint{background:#f0f7ff;border-left:4px solid #4a83bd;padding:11px;border-radius:7px;color:#35516d;font-size:11px;line-height:1.55;margin-top:15px}.success{background:#eaf7ef;border-left-color:#16845b;color:#176342}.warning{background:#fff4e7;border-left-color:#d49b2e;color:#815b0b}
+.table-wrap{overflow:auto}.table{width:100%;border-collapse:collapse;font-size:11px}.table th,.table td{text-align:left;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}.table th{color:#64748b;background:#f8fafc;font-size:10px;text-transform:uppercase}.pill{font-size:9px;border-radius:20px;padding:4px 8px;background:#fff2d6;color:#93630c;font-weight:bold}.pill.ok{background:#e5f6ed;color:#16734b}.pill.info{background:#eaf2ff;color:#245b9b}
+.choice{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}.choice button{border:1px solid var(--line);background:#f8fafc;padding:9px 13px;border-radius:8px;font-size:11px;cursor:pointer}.choice button.selected{border-color:var(--blue);background:#eaf2fb;color:var(--navy);font-weight:bold}
+#qrOutput{display:none;margin-top:18px;padding:16px;border:1px dashed #9eb2c8;border-radius:12px;text-align:center} .batchbox{margin-top:18px;padding:15px;background:#f8fbff;border:1px solid #dce7f2;border-radius:11px}.batch-list{display:grid;gap:8px;margin-top:10px}.batch-item{display:flex;justify-content:space-between;gap:10px;align-items:center;background:white;border:1px solid #e1e8f0;border-radius:8px;padding:9px;font-size:11px}.qr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:14px}.qr-card{border:1px solid #dce5ee;border-radius:10px;padding:12px;background:white;text-align:center;break-inside:avoid}.qr-card canvas,.qr-card img{display:block;margin:8px auto;max-width:150px}#qrcode{display:flex;justify-content:center;margin:12px}#reader{max-width:430px;margin-top:12px}#reader video{border-radius:10px}#foundReader{width:100%;max-width:430px;margin-top:12px}#foundReader video{width:100%!important;border-radius:10px}.result{padding:12px;border:1px solid var(--line);border-radius:9px;margin-top:10px;font-size:12px;background:#fbfdff}
+footer{text-align:center;padding:22px;color:#718096;font-size:10px}
+@media(max-width:760px){.leaders{width:100%;flex-wrap:wrap}.stats{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.full{grid-column:auto}.hero h2{font-size:23px}}
+.entry-wrap{max-width:1100px;margin:28px auto;padding:0 18px}.entry-panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 8px 28px #15375b0d}.entry-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}.entry-card{border:1px solid var(--line);border-radius:13px;padding:18px;background:#fbfdff}.entry-card h3{color:var(--navy);font-size:16px}.entry-card p{font-size:12px;color:var(--muted);line-height:1.55;min-height:54px}.entry-card button{width:100%}.language-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px}.language-row select{padding:10px;border:1px solid #cbd5e1;border-radius:8px;min-width:220px}.hidden-app{display:none!important}.staff-lock{background:#fff8e8;border:1px solid #f1d59b;padding:12px;border-radius:9px;margin:12px 0;font-size:11px}.required-note{font-size:10px;color:#64748b}.subnav{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.subnav button{border:1px solid var(--line);background:#f8fafc;border-radius:8px;padding:8px 11px;font-size:11px;cursor:pointer}.subnav button.active{background:#eaf2fb;border-color:var(--blue);color:var(--navy)}
+@media(max-width:760px){.entry-grid{grid-template-columns:1fr}.entry-panel{padding:16px}}
+
+</style>
+</head>
+<body>
+<div class="topline"></div>
+<header>
+ <div class="brand"><img class="emblem" src="https://commons.wikimedia.org/wiki/Special:Redirect/file/Emblem_of_Andhra_Pradesh.png" alt="Andhra Pradesh emblem" onerror="this.style.display='none'"><div><h1>ఆంధ్రప్రదేశ్ ప్రభుత్వం | Government of Andhra Pradesh</h1><p>PILGRIM SAHAYATA • REGISTRATION & FAMILY REUNIFICATION</p></div></div>
+ <div class="leaders">
+  <div class="leader"><img src="https://pbs.twimg.com/profile_images/1800929414110461952/VETifNfl_400x400.jpg" alt="Andhra Pradesh Chief Minister"><div><b>Sri N. Chandrababu Naidu</b><small>Chief Minister, Andhra Pradesh</small></div></div>
+  <div class="leader"><img src="https://www.pmindia.gov.in/wp-content/uploads/2025/12/03.jpg" alt="Prime Minister"><div><b>Shri Narendra Modi</b><small>Prime Minister of India</small></div></div>
+ </div>
+</header>
+<div class="notice">HACKATHON PROTOTYPE • Proposed public-service interface — NOT an official government portal</div>
+<section class="hero"><div class="hero-in"><div class="eyebrow">SAFE PILGRIMS • CONNECTED HELPDESKS • VERIFIED REUNIFICATION</div><h2>Every Pilgrim Matters. Every Family Reunited.</h2><p>A unified demonstration platform for pilgrim registration, QR wristband identity, missing/found reports and safe family reunification during large public gatherings.</p></div></section>
+
+<section class="entry-wrap" id="entryPage"><div class="entry-panel">
+ <div class="eyebrow" style="color:#9a6a13">PILGRIM SAHAYATA • ACCESS PORTAL</div>
+ <h2 style="color:var(--navy);margin:8px 0">How would you like to access Pilgrim Sahayata?</h2>
+ <p style="font-size:13px;color:var(--muted);line-height:1.6">Choose a convenient way to register or access pilgrim support services. All three methods lead to the same secure service workflow.</p>
+ <div class="language-row"><label for="languageSelect"><b>Select your language</b></label><select id="languageSelect" onchange="setLanguage(this.value)"><option value="en">English</option><option value="te">తెలుగు (Telugu)</option><option value="hi">हिन्दी (Hindi)</option><option value="ta">தமிழ் (Tamil)</option><option value="kn">ಕನ್ನಡ (Kannada)</option><option value="ml">മലയാളം (Malayalam)</option><option value="mr">मराठी (Marathi)</option><option value="bn">বাংলা (Bengali)</option><option value="gu">ગુજરાતી (Gujarati)</option><option value="pa">ਪੰਜਾਬੀ (Punjabi)</option><option value="or">ଓଡ଼ିଆ (Odia)</option><option value="ur">اردو (Urdu)</option></select><span class="required-note">Choose a language. Main navigation and common actions will update immediately.</span></div>
+ <div class="entry-grid">
+  <div class="entry-card"><div style="font-size:25px">📱</div><h3>Through Mobile</h3><p>Use your smartphone to register pilgrims, upload photographs and access reports.</p><button class="btn" data-access-method="Mobile" onclick="enterPortal('Mobile')">Continue with Mobile</button></div>
+  <div class="entry-card"><div style="font-size:25px">🏢</div><h3>Through Help Desk</h3><p>Get assistance from an authorized helpdesk operator for registration and reporting.</p><button class="btn green" data-access-method="Help Desk" onclick="enterPortal('Help Desk')">Continue to Help Desk</button></div>
+  <div class="entry-card"><div style="font-size:25px">🖥️</div><h3>Through Self-Service Kiosk</h3><p>Use an ATM-style kiosk interface at the venue to complete registration and access services.</p><button class="btn gold" data-access-method="Self-Service Kiosk" onclick="enterPortal('Self-Service Kiosk')">Continue to Kiosk</button></div>
+ </div><div class="hint warning" style="margin-top:18px"><b>Important:</b> Registration is compulsory in this proposed system for children below 12 years and senior citizens. Keep the QR wristband safely; the registered photograph provides an additional way for authorized staff to review a possible identity match if the band is lost.</div>
+ </div></section>
+
+<div class="hint" id="databaseStatus" style="margin-top:12px">
+  <b>Database status:</b> Local offline database is enabled on this device (IndexedDB).
+  Records are saved in this browser. Cross-device sharing, secure staff accounts, and automatic SMS require cloud-service setup.
+</div>
+<main class="wrap hidden-app" id="mainApp">
+  <nav class="nav" aria-label="Main navigation">
+    <button class="active" data-tab="overview">⌂ Overview</button>
+    <button data-tab="registration">＋ Registration</button>
+    <button data-tab="missing">! Missing Report</button>
+    <button data-tab="found">✓ Found Report</button>
+    <button data-tab="cases">▣ Case Management & Reunification</button>
+    <button data-tab="dashboard">▤ Dashboard</button>
+  </nav>
+
+  <section class="panel active" id="overview">
+    <div class="actions" style="margin:0 0 15px">
+      <button class="btn light" type="button" onclick="$('entryPage').classList.remove('hidden-app');$('mainApp').classList.add('hidden-app')">Back to access methods</button>
+    </div>
+    <div class="heading"><div><h3>Welcome to Pilgrim Sahayata</h3><p>A single place to register pilgrims, report missing or found persons, coordinate helpdesks and support safe family reunification.</p></div><span class="pill info">Demo mode</span></div>
+    <div class="cards">
+      <div class="mini"><div>📝</div><h4>Pilgrim Registration</h4><p>Register one or multiple pilgrims, capture a selfie or choose a photograph, and generate a unique QR code for each person.</p><button class="btn" onclick="showTab('registration')">Open registration</button></div>
+      <div class="mini"><div>🔎</div><h4>Missing Report</h4><p>Submit a missing-person report by uploading an existing photograph, with the person's details and reporter contact information.</p><button class="btn gold" onclick="showTab('missing')">Report missing person</button></div>
+      <div class="mini"><div>🤝</div><h4>Found Report</h4><p>Scan a QR code or enter details manually. Add a photograph, guardian contact and the helpdesk location.</p><button class="btn green" onclick="showTab('found')">Report found person</button></div>
+      <div class="mini"><div>🗂️</div><h4>Case Management</h4><p>Review missing and found reports, check possible matches and record verification and reunification progress.</p><button class="btn" onclick="showTab('cases')">Manage cases</button></div>
+      <div class="mini" id="parentNotificationsCard"><div>🔔</div><h4>Parent Notifications <span class="pill info" id="overviewNotificationCount">0 alerts</span></h4><p>New possible-match alerts will appear here on this website. Real SMS delivery needs a backend service.</p><button class="btn light" onclick="showTab('dashboard')">View notifications</button></div>
+      <div class="mini"><div>📊</div><h4>Operations Dashboard</h4><p>View the current totals for registrations, missing reports, found reports, possible matches and reunited cases.</p><button class="btn light" onclick="showTab('dashboard')">Open dashboard</button></div>
+    </div>
+    <div class="heading" style="margin-top:22px"><div><h3>🔔 Parent Notifications</h3><p>Website alerts for possible missing-and-found report matches appear below.</p></div></div>
+    <div id="overviewNotificationList"><div class="result">No parent notifications yet. A notification will appear here when a possible match is found.</div></div>
+    <div class="hint warning"><b>Safety:</b> A QR scan, photograph or suggested match is not proof of identity or guardianship. Authorized staff must verify identity and guardian relationship before any handover. Keep children and vulnerable people with authorized staff at a designated helpdesk.</div>
+  </section>
+
+  <section class="panel" id="registration">
+    <div class="heading"><div><h3>Pilgrim Registration</h3><p>Enter the pilgrim and parent details. Add the person to the registration batch; each saved person receives a separate QR code.</p></div></div>
+    <form id="regForm"><div class="grid">
+      <div class="field"><label>Pilgrim name *</label><input id="pName" required maxlength="80" placeholder="Enter full name"></div>
+      <div class="field"><label>Age *</label><input id="pAge" type="number" min="0" max="120" required placeholder="Enter age"></div>
+      <div class="field"><label>Parent / guardian name *</label><input id="pParent" required maxlength="80" placeholder="Enter parent or guardian name"></div>
+      <div class="field"><label>Parent phone number *</label><input id="pParentPhone" required inputmode="tel" maxlength="15" placeholder="Enter contact number"></div>
+      <div class="field full"><label>Upload pilgrim photograph (Gallery / Photos)</label><input id="pPhoto" type="file" accept="image/*,.heic,.heif,.tif,.tiff,.avif,.bmp,.gif,.webp,.jpg,.jpeg,.png" ><small style="color:#64748b;font-size:10px">Choose a photo using your device photo picker or Files app. Large files are resized in the browser when their format is supported.</small><img id="pPreview" class="photo-preview" alt="Registration photo preview" hidden></div>
+    </div><div class="actions"><button class="btn green" type="submit">＋ Add to registration batch</button><button class="btn light" type="reset" onclick="clearPreview('pPreview')">Clear form</button></div></form>
+    <div class="batchbox"><b>Registration batch</b><p style="font-size:11px;color:#64748b;margin:5px 0">Add multiple people before saving. Each person will receive an individual QR code.</p><div id="batchList" class="batch-list"><span style="font-size:11px;color:#64748b">No pilgrims added yet.</span></div><div class="actions"><button class="btn green" type="button" onclick="saveRegistrationBatch()">Save registrations & generate QR codes</button><button class="btn light" type="button" onclick="clearBatch()">Clear batch</button></div></div>
+    <div id="qrOutput"><b>Generated pilgrim QR codes</b><p style="font-size:11px;color:#64748b">Download or print the individual QR cards.</p><div id="qrCards" class="qr-grid"></div><div class="actions"><button class="btn light" onclick="window.print()">Print QR cards</button></div></div>
+    <div class="hint">The QR code contains a random pilgrim ID rather than personal details. Photos are resized and compressed in this browser demo when the browser can decode them. For formats the browser cannot decode and very large originals, configure the secure server upload endpoint in the script. Records are not shared across devices; a real shared system needs secure central server storage.</div>
+  </section>
+
+  <section class="panel" id="missing">
+    <div class="heading"><div><h3>Missing Person Report</h3><p>Enter the missing person's details and a photograph to help authorized staff review reports.</p></div></div>
+    <form id="missingForm"><div class="grid">
+      <div class="field"><label>Person's name *</label><input id="mName" required maxlength="80" placeholder="Enter name"></div>
+      <div class="field"><label>Age *</label><input id="mAge" type="number" min="0" max="120" required placeholder="Enter approximate age"></div>
+      <div class="field"><label>Parent / reporter name</label><input id="mParent" placeholder="Parent or reporter name"></div>
+      <div class="field"><label>Parent / reporter phone number *</label><input id="mContact" required inputmode="tel" maxlength="15" placeholder="Contact number for updates"></div>
+      <div class="field"><label>Last seen location *</label><input id="mLocation" required placeholder="Area / landmark"></div>
+      <div class="field"><label>Reporting helpdesk</label><select id="mDesk"><option>Helpdesk A – Main entrance</option><option>Helpdesk B – Parking area</option><option>Helpdesk C – River access</option></select></div>
+      <div class="field full"><label>Upload missing person photograph (Gallery / Photos) *</label><input id="mPhoto" type="file" accept="image/*,.heic,.heif,.tif,.tiff,.avif,.bmp,.gif,.webp,.jpg,.jpeg,.png" required><small style="color:#64748b;font-size:10px">Choose a photo from your device photo picker or Files app. Large files are resized in the browser when their format is supported.</small><img id="mPreview" class="photo-preview" alt="Missing person photo preview" hidden></div>
+      <div class="field full"><label>Additional details (optional)</label><textarea id="mNotes" placeholder="Any useful details for authorized staff"></textarea></div>
+    </div><div class="actions"><button class="btn gold" type="submit">Submit missing report</button></div></form>
+    <div id="missingMatchResult"></div>
+  </section>
+
+  <section class="panel" id="found">
+    <div class="heading"><div><h3>Found Person Report</h3><p>Register a person brought to an authorized helpdesk. You can scan a QR code or enter the available details manually.</p></div></div>
+    <div class="choice"><button type="button" class="selected" id="qrModeBtn" onclick="setFoundMode('qr')">▦ Scan QR code</button><button type="button" id="manualModeBtn" onclick="setFoundMode('manual')">✎ Enter details manually</button></div>
+    <div id="foundScannerArea" class="batchbox"><b>Scan pilgrim QR</b><p style="font-size:11px;color:#64748b">Use the rear camera to scan a pilgrim wristband QR code. Tap Open QR scanner and allow camera permission. Live camera requires an HTTPS website (or localhost); a downloaded HTML file opened directly from Files may be blocked by Android Chrome. If camera access is unavailable, upload a clear QR screenshot/photo below or enter the ID manually.</p><div class="actions"><button class="btn light" type="button" onclick="startFoundScanner()">Open QR scanner</button><button class="btn light" type="button" onclick="stopFoundScanner()">Stop scanner</button></div><div id="foundReader"></div><div id="foundScanResult" class="result" hidden></div><div class="field" style="margin-top:12px"><label>Or scan a QR image from your device</label><input id="qrImageInput" type="file" accept="image/*,.heic,.heif,.tif,.tiff,.avif,.bmp,.gif,.webp,.jpg,.jpeg,.png"><small style="color:#64748b;font-size:10px">Alternative to live camera scanning: select a clear image showing the complete QR code (the browser must be able to decode that image format).</small></div><div class="hint warning">If live QR scanning does not open: host this HTML on an HTTPS website, allow Camera permission in your browser, and use the rear camera with good lighting. QR image upload and manual ID entry are backup options. A QR code does not verify a person's identity.</div></div>
+    <form id="foundForm"><div class="grid">
+      <div class="field full person-data"><label>Scanned / pilgrim ID (if available)</label><input id="fLink" placeholder="QR scan fills this, or enter pilgrim ID manually"></div>
+      <div class="field person-data"><label>Person's name (if known)</label><input id="fName" placeholder="Enter person's name"></div>
+      <div class="field person-data"><label>Approximate age</label><input id="fAge" type="number" min="0" max="120" placeholder="Enter age"></div>
+      <div class="field person-data"><label>Guardian name</label><input id="fGuardian" placeholder="Enter guardian name"></div>
+      <div class="field person-data"><label>Guardian phone number *</label><input id="fGuardianPhone" required inputmode="tel" maxlength="15" placeholder="Guardian contact number"></div>
+      <div class="field full" id="fAutoProfile" hidden><div class="result" style="border-color:#16a34a;background:#f0fdf4"><b>✓ QR details filled automatically</b><div id="fAutoProfileText"></div><small>Registered details were loaded from this device's pilgrim records. Staff must verify identity before any handover.</small></div></div>
+      <div class="field found-extra"><label>Current location / helpdesk</label><input id="fLocation" placeholder="Area, landmark or helpdesk"></div>
+      <div class="field found-extra"><label>Reporting volunteer / staff ID</label><input id="fVolunteer" placeholder="Authorized staff ID"></div>
+      <div class="field full"><label>Upload found person photograph (Gallery / Photos)</label><input id="fPhoto" type="file" accept="image/*,.heic,.heif,.tif,.tiff,.avif,.bmp,.gif,.webp,.jpg,.jpeg,.png" ><small style="color:#64748b;font-size:10px">Choose a photo from your device photo picker or Files app. Large files are resized in the browser when their format is supported.</small><img id="fPreview" class="photo-preview" alt="Found person photo preview" hidden></div>
+      <div class="field full found-extra"><label>Notes for authorized staff</label><textarea id="fNotes" placeholder="Relevant information"></textarea></div>
+    </div><div class="actions"><button class="btn green" type="submit">Submit found report & check matches</button></div></form>
+    <div id="foundMatchResult"></div>
+  </section>
+
+  <section class="panel" id="cases">
+    <div class="heading"><div><h3>Case Management & Reunification</h3><p>Review missing and found reports, possible matches, verification progress and reunification records.</p></div><button class="btn light" onclick="renderCases()">Refresh cases</button></div>
+    <div class="table-wrap"><table class="table"><thead><tr><th>Case ID</th><th>Type</th><th>Person / Link</th><th>Location</th><th>Possible match</th><th>Status</th><th>Action</th></tr></thead><tbody id="caseRows"></tbody></table></div>
+    <div id="caseReview" class="batchbox" hidden><b>Staff review — report details and photographs</b><div id="caseReviewContent"></div></div>
+    <div class="hint warning">A possible match is only a lead for authorized staff. Do not hand over a child or vulnerable person based only on a name, QR scan, photograph or claimed relationship. Verify multiple trusted details and follow safeguarding procedures.</div>
+    <div class="heading" style="margin-top:22px"><div><h3>Reunification Details</h3><p>Completed handovers and case closure information.</p></div></div>
+    <div class="table-wrap"><table class="table"><thead><tr><th>Case ID</th><th>Person</th><th>Guardian / contact</th><th>Closure date</th><th>Status</th></tr></thead><tbody id="reunitedRows"></tbody></table></div>
+  </section>
+
+  <section class="panel" id="dashboard">
+    <div class="heading"><div><h3>Operations Dashboard</h3><p>Overview of the records saved in this browser.</p></div><button class="btn light" onclick="exportData()">Export demo data (JSON)</button></div>
+    <section class="stats">
+      <div class="stat"><span>Total registrations</span><strong id="sReg">0</strong><em>Registered pilgrims</em></div>
+      <div class="stat"><span>Missing reports</span><strong id="sMiss">0</strong><em>Open missing cases</em></div>
+      <div class="stat"><span>Found reports</span><strong id="sFound">0</strong><em>Persons reported found</em></div>
+      <div class="stat"><span>Reunited cases</span><strong id="sReunited">0</strong><em>Verified and closed</em></div>
+    </section>
+    <div class="cards" style="margin-top:15px">
+      <div class="mini"><h4>Possible matches</h4><strong id="sMatches" style="font-size:25px;color:var(--navy)">0</strong><p>Require staff verification.</p></div>
+      <div class="mini"><h4>Parent notification alerts</h4><strong id="sNotifications" style="font-size:25px;color:var(--navy)">0</strong><p>Demo alerts created for possible matches.</p></div>
+      <div class="mini"><h4>Data storage</h4><p>Local browser storage for demonstration only. It is not shared across phones, computers or helpdesks.</p></div>
+    </div>
+    <div class="heading" style="margin-top:22px"><div><h3>Parent Notification Centre</h3><p>Alerts are created whether the missing report or found report is submitted first. SMS drafts can be opened for the parent contact with the found-report location included.</p></div></div>
+    <div id="notificationList"><div class="result">No notification alerts yet.</div></div>
+    <div class="actions"><button class="btn red" onclick="clearDemo()">Clear all demo records</button></div>
+    <div class="hint warning">These on-device alerts are created when either report is submitted and a possible match is found. The SMS button opens a pre-filled message for the parent; it does not send automatically. Automatic SMS delivery requires a secure backend, verified phone numbers and an approved messaging gateway.</div>
+  </section>
+</main>
+<footer>Pilgrim Sahayata • Hackathon prototype • Not an official Government of Andhra Pradesh service</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+.field input[type=file]{padding:12px;background:#f8fbff;border:1px dashed #8ca8c5;min-height:46px}.photo-preview{display:block;width:150px;max-width:100%;max-height:190px;object-fit:cover;border-radius:9px;border:1px solid #dfe6ee;margin-top:10px}
+[hidden]{display:none!important}
+@media print{.topline,header,.notice,.hero,.nav,.actions,footer{display:none!important}.panel{display:block!important;box-shadow:none}.qr-card{page-break-inside:avoid}}
+</style>
+<script>
+const KEY='pilgrimSahayataUpdatedDemoV3';
+let data;
+try{data=JSON.parse(localStorage.getItem(KEY)||'{"pilgrims":[],"cases":[],"notifications":[]}')}catch(e){data={pilgrims:[],cases:[],notifications:[]}}
+data.pilgrims ||= []; data.cases ||= []; data.notifications ||= [];
+let registrationBatch=[], foundScanner=null, foundMode='qr';
+const $=id=>document.getElementById(id);
+
+
+let selectedAccessMethod = '';
+let currentLanguage = 'en';
+
+/* Offline database: IndexedDB is the primary store; localStorage is retained
+   as a migration/backup path for older prototype records. */
+const DB_NAME = 'PilgrimSahayataDB';
+const DB_VERSION = 1;
+const DB_STORE = 'application';
+let pilgrimDB = null;
+const dbReady = new Promise((resolve) => {
+  if (!('indexedDB' in window)) { resolve(false); return; }
+  const request = indexedDB.open(DB_NAME, DB_VERSION);
+  request.onupgradeneeded = () => {
+    const db = request.result;
+    if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
+  };
+  request.onsuccess = () => { pilgrimDB = request.result; resolve(true); };
+  request.onerror = () => resolve(false);
+});
+function persistDatabase(){
+  dbReady.then(() => {
+    if (!pilgrimDB) return;
+    try {
+      const tx = pilgrimDB.transaction(DB_STORE, 'readwrite');
+      tx.objectStore(DB_STORE).put(data, 'mainRecords');
+    } catch (e) { console.warn('IndexedDB save failed:', e); }
+  });
+}
+async function restoreDatabase(){
+  const ok = await dbReady;
+  if (!ok || !pilgrimDB) return;
+  try {
+    const tx = pilgrimDB.transaction(DB_STORE, 'readonly');
+    const req = tx.objectStore(DB_STORE).get('mainRecords');
+    req.onsuccess = () => {
+      const saved = req.result;
+      if (saved && typeof saved === 'object') {
+        data = saved;
+        data.pilgrims ||= []; data.cases ||= []; data.notifications ||= [];
+        refresh();
+        renderBatch();
+      } else {
+        persistDatabase();
+      }
+    };
+  } catch (e) { console.warn('Could not restore local database:', e); }
+}
+const translations = {
+  te: {
+    'Select your language':'మీ భాషను ఎంచుకోండి',
+    'Choose how you want to access Pilgrim Sahayata':'పిల్గ్రిమ్ సహాయతను ఎలా ఉపయోగించాలనుకుంటున్నారు?',
+    'How would you like to access Pilgrim Sahayata?':'పిల్గ్రిమ్ సహాయతను ఎలా ఉపయోగించాలనుకుంటున్నారు?',
+    'Through Mobile':'మొబైల్ ద్వారా',
+    'Through Help Desk':'హెల్ప్ డెస్క్ ద్వారా',
+    'Through Self-Service Kiosk':'స్వయం సేవా కియోస్క్ ద్వారా',
+    'Continue with Mobile':'మొబైల్‌తో కొనసాగండి',
+    'Continue to Help Desk':'హెల్ప్ డెస్క్‌కు కొనసాగండి',
+    'Continue to Kiosk':'కియోస్క్‌కు కొనసాగండి',
+    'Overview':'సారాంశం','Registration':'నమోదు','Missing Person':'కనిపించని వ్యక్తి',
+    'Found Person':'కనుగొనబడిన వ్యక్తి','Reunification':'కుటుంబంతో కలయిక',
+    'Dashboard':'డ్యాష్‌బోర్డ్','Back to access methods':'ప్రవేశ ఎంపికలకు తిరిగి వెళ్ళండి',
+    'Open registration':'నమోదు తెరవండి','Report missing person':'కనిపించని వ్యక్తిని నివేదించండి',
+    'Report found person':'కనుగొనబడిన వ్యక్తిని నివేదించండి',
+    'Welcome to Pilgrim Sahayata':'పిల్గ్రిమ్ సహాయతకు స్వాగతం',
+    'Select your access method':'మీ ప్రవేశ విధానాన్ని ఎంచుకోండి'
+  },
+  hi: {
+    'Select your language':'अपनी भाषा चुनें',
+    'Choose how you want to access Pilgrim Sahayata':'पिलग्रिम सहायता का उपयोग करने का तरीका चुनें',
+    'How would you like to access Pilgrim Sahayata?':'पिलग्रिम सहायता का उपयोग कैसे करना चाहेंगे?',
+    'Through Mobile':'मोबाइल के माध्यम से',
+    'Through Help Desk':'हेल्प डेस्क के माध्यम से',
+    'Through Self-Service Kiosk':'सेल्फ-सर्विस कियोस्क के माध्यम से',
+    'Continue with Mobile':'मोबाइल से आगे बढ़ें',
+    'Continue to Help Desk':'हेल्प डेस्क पर जाएँ',
+    'Continue to Kiosk':'कियोस्क पर जाएँ',
+    'Overview':'अवलोकन','Registration':'पंजीकरण','Missing Person':'लापता व्यक्ति',
+    'Found Person':'मिला हुआ व्यक्ति','Reunification':'परिवार से मिलाना',
+    'Dashboard':'डैशबोर्ड','Back to access methods':'प्रवेश विकल्पों पर वापस जाएँ',
+    'Open registration':'पंजीकरण खोलें','Report missing person':'लापता व्यक्ति की रिपोर्ट करें',
+    'Report found person':'मिले हुए व्यक्ति की रिपोर्ट करें',
+    'Welcome to Pilgrim Sahayata':'पिलग्रिम सहायता में आपका स्वागत है',
+    'Select your access method':'अपना प्रवेश तरीका चुनें'
+  },
+  ta: {
+    'Select your language':'உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்',
+    'Through Mobile':'மொபைல் வழியாக','Through Help Desk':'உதவி மையம் வழியாக',
+    'Through Self-Service Kiosk':'சுய சேவை கியோஸ்க் வழியாக',
+    'Continue with Mobile':'மொபைலில் தொடரவும்','Continue to Help Desk':'உதவி மையத்திற்குச் செல்லவும்',
+    'Continue to Kiosk':'கியோஸ்க்கு தொடரவும்','Overview':'கண்ணோட்டம்',
+    'Registration':'பதிவு','Missing Person':'காணாமல் போனவர்','Found Person':'கண்டுபிடிக்கப்பட்டவர்',
+    'Reunification':'குடும்பத்துடன் மீண்டும் இணைதல்','Dashboard':'டாஷ்போர்டு',
+    'Back to access methods':'அணுகல் முறைகளுக்குத் திரும்பு'
+  },
+  kn: {
+    'Select your language':'ನಿಮ್ಮ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ',
+    'Through Mobile':'ಮೊಬೈಲ್ ಮೂಲಕ','Through Help Desk':'ಸಹಾಯ ಕೇಂದ್ರದ ಮೂಲಕ',
+    'Through Self-Service Kiosk':'ಸ್ವಯಂ ಸೇವಾ ಕಿಯೋಸ್ಕ್ ಮೂಲಕ',
+    'Continue with Mobile':'ಮೊಬೈಲ್ ಮೂಲಕ ಮುಂದುವರಿಯಿರಿ','Continue to Help Desk':'ಸಹಾಯ ಕೇಂದ್ರಕ್ಕೆ ಮುಂದುವರಿಯಿರಿ',
+    'Continue to Kiosk':'ಕಿಯೋಸ್ಕ್‌ಗೆ ಮುಂದುವರಿಯಿರಿ','Overview':'ಅವಲೋಕನ',
+    'Registration':'ನೋಂದಣಿ','Missing Person':'ಕಾಣೆಯಾದ ವ್ಯಕ್ತಿ','Found Person':'ಕಂಡುಬಂದ ವ್ಯಕ್ತಿ',
+    'Reunification':'ಕುಟುಂಬದೊಂದಿಗೆ ಪುನರ್ಮಿಲನ','Dashboard':'ಡ್ಯಾಶ್‌ಬೋರ್ಡ್',
+    'Back to access methods':'ಪ್ರವೇಶ ಆಯ್ಕೆಗಳಿಗೆ ಹಿಂತಿರುಗಿ'
+  },
+  ml: {
+    'Select your language':'നിങ്ങളുടെ ഭാഷ തിരഞ്ഞെടുക്കുക','Through Mobile':'മൊബൈൽ വഴി',
+    'Through Help Desk':'ഹെൽപ് ഡെസ്ക് വഴി','Through Self-Service Kiosk':'സ്വയം സേവന കിയോസ്ക് വഴി',
+    'Continue with Mobile':'മൊബൈൽ വഴി തുടരുക','Continue to Help Desk':'ഹെൽപ് ഡെസ്കിലേക്ക് തുടരുക',
+    'Continue to Kiosk':'കിയോസ്കിലേക്ക് തുടരുക','Overview':'അവലോകനം','Registration':'രജിസ്ട്രേഷൻ',
+    'Missing Person':'കാണാതായ വ്യക്തി','Found Person':'കണ്ടെത്തിയ വ്യക്തി',
+    'Reunification':'കുടുംബവുമായി വീണ്ടും ഒന്നിക്കൽ','Dashboard':'ഡാഷ്ബോർഡ്',
+    'Back to access methods':'പ്രവേശന രീതികളിലേക്ക് മടങ്ങുക'
+  },
+  mr: {
+    'Select your language':'तुमची भाषा निवडा','Through Mobile':'मोबाईलद्वारे',
+    'Through Help Desk':'मदत केंद्राद्वारे','Through Self-Service Kiosk':'स्वयं-सेवा किऑस्कद्वारे',
+    'Continue with Mobile':'मोबाईलवरून पुढे जा','Continue to Help Desk':'मदत केंद्राकडे पुढे जा',
+    'Continue to Kiosk':'किऑस्ककडे पुढे जा','Overview':'आढावा','Registration':'नोंदणी',
+    'Missing Person':'हरवलेली व्यक्ती','Found Person':'सापडलेली व्यक्ती',
+    'Reunification':'कुटुंबाशी पुनर्मिलन','Dashboard':'डॅशबोर्ड',
+    'Back to access methods':'प्रवेश पर्यायांकडे परत जा'
+  },
+  bn: {
+    'Select your language':'আপনার ভাষা নির্বাচন করুন','Through Mobile':'মোবাইলের মাধ্যমে',
+    'Through Help Desk':'হেল্প ডেস্কের মাধ্যমে','Through Self-Service Kiosk':'স্ব-পরিষেবা কিয়স্কের মাধ্যমে',
+    'Continue with Mobile':'মোবাইল দিয়ে চালিয়ে যান','Continue to Help Desk':'হেল্প ডেস্কে যান',
+    'Continue to Kiosk':'কিয়স্কে যান','Overview':'সংক্ষিপ্ত বিবরণ','Registration':'নিবন্ধন',
+    'Missing Person':'নিখোঁজ ব্যক্তি','Found Person':'পাওয়া ব্যক্তি',
+    'Reunification':'পরিবারের সঙ্গে পুনর্মিলন','Dashboard':'ড্যাশবোর্ড',
+    'Back to access methods':'প্রবেশ পদ্ধতিতে ফিরে যান'
+  },
+  gu: {
+    'Select your language':'તમારી ભાષા પસંદ કરો','Through Mobile':'મોબાઇલ દ્વારા',
+    'Through Help Desk':'હેલ્પ ડેસ્ક દ્વારા','Through Self-Service Kiosk':'સ્વ-સેવા કિઓસ્ક દ્વારા',
+    'Continue with Mobile':'મોબાઇલથી આગળ વધો','Continue to Help Desk':'હેલ્પ ડેસ્ક પર આગળ વધો',
+    'Continue to Kiosk':'કિઓસ્ક પર આગળ વધો','Overview':'ઝાંખી','Registration':'નોંધણી',
+    'Missing Person':'ગુમ થયેલ વ્યક્તિ','Found Person':'મળેલ વ્યક્તિ',
+    'Reunification':'પરિવાર સાથે પુનઃમિલન','Dashboard':'ડેશબોર્ડ',
+    'Back to access methods':'પ્રવેશ વિકલ્પો પર પાછા જાઓ'
+  },
+  pa: {
+    'Select your language':'ਆਪਣੀ ਭਾਸ਼ਾ ਚੁਣੋ','Through Mobile':'ਮੋਬਾਈਲ ਰਾਹੀਂ',
+    'Through Help Desk':'ਮਦਦ ਕੇਂਦਰ ਰਾਹੀਂ','Through Self-Service Kiosk':'ਸਵੈ-ਸੇਵਾ ਕਿਓਸਕ ਰਾਹੀਂ',
+    'Continue with Mobile':'ਮੋਬਾਈਲ ਨਾਲ ਜਾਰੀ ਰੱਖੋ','Continue to Help Desk':'ਮਦਦ ਕੇਂਦਰ ਵੱਲ ਜਾਰੀ ਰੱਖੋ',
+    'Continue to Kiosk':'ਕਿਓਸਕ ਵੱਲ ਜਾਰੀ ਰੱਖੋ','Overview':'ਸੰਖੇਪ ਜਾਣਕਾਰੀ','Registration':'ਰਜਿਸਟ੍ਰੇਸ਼ਨ',
+    'Missing Person':'ਲਾਪਤਾ ਵਿਅਕਤੀ','Found Person':'ਮਿਲਿਆ ਵਿਅਕਤੀ',
+    'Reunification':'ਪਰਿਵਾਰ ਨਾਲ ਮੁੜ ਮਿਲਾਪ','Dashboard':'ਡੈਸ਼ਬੋਰਡ',
+    'Back to access methods':'ਪਹੁੰਚ ਵਿਕਲਪਾਂ ਤੇ ਵਾਪਸ ਜਾਓ'
+  },
+  or: {
+    'Select your language':'ଆପଣଙ୍କ ଭାଷା ବାଛନ୍ତୁ','Through Mobile':'ମୋବାଇଲ୍ ମାଧ୍ୟମରେ',
+    'Through Help Desk':'ସହାୟତା କେନ୍ଦ୍ର ମାଧ୍ୟମରେ','Through Self-Service Kiosk':'ସ୍ୱୟଂ-ସେବା କିଓସ୍କ ମାଧ୍ୟମରେ',
+    'Continue with Mobile':'ମୋବାଇଲ୍‌ରେ ଆଗକୁ ବଢ଼ନ୍ତୁ','Continue to Help Desk':'ସହାୟତା କେନ୍ଦ୍ରକୁ ଯାଆନ୍ତୁ',
+    'Continue to Kiosk':'କିଓସ୍କକୁ ଯାଆନ୍ତୁ','Overview':'ସମୀକ୍ଷା','Registration':'ପଞ୍ଜୀକରଣ',
+    'Missing Person':'ନିଖୋଜ ବ୍ୟକ୍ତି','Found Person':'ମିଳିଥିବା ବ୍ୟକ୍ତି',
+    'Reunification':'ପରିବାର ସହ ପୁନଃମିଳନ','Dashboard':'ଡ୍ୟାସବୋର୍ଡ',
+    'Back to access methods':'ପ୍ରବେଶ ବିକଳ୍ପକୁ ଫେରନ୍ତୁ'
+  },
+  ur: {
+    'Select your language':'اپنی زبان منتخب کریں','Through Mobile':'موبائل کے ذریعے',
+    'Through Help Desk':'ہیلپ ڈیسک کے ذریعے','Through Self-Service Kiosk':'خودکار سروس کیوسک کے ذریعے',
+    'Continue with Mobile':'موبائل کے ساتھ جاری رکھیں','Continue to Help Desk':'ہیلپ ڈیسک پر جائیں',
+    'Continue to Kiosk':'کیوسک پر جائیں','Overview':'جائزہ','Registration':'رجسٹریشن',
+    'Missing Person':'لاپتہ شخص','Found Person':'ملنے والا شخص',
+    'Reunification':'خاندان سے دوبارہ ملانا','Dashboard':'ڈیش بورڈ',
+    'Back to access methods':'رسائی کے طریقوں پر واپس جائیں'
+  }
+};
+function applyLanguage(code){
+  currentLanguage = translations[code] ? code : 'en';
+  document.documentElement.lang = currentLanguage;
+  const names = {en:'English',te:'Telugu',hi:'Hindi',ta:'Tamil',kn:'Kannada',
+    ml:'Malayalam',mr:'Marathi',bn:'Bengali',gu:'Gujarati',pa:'Punjabi',
+    or:'Odia',ur:'Urdu'};
+  const selector = $('languageSelect');
+  if(selector) selector.setAttribute('aria-label','Selected language: ' + (names[code] || 'English'));
+  // Restore original English text before applying a different language.
+  document.querySelectorAll('[data-original-text]').forEach(el => {
+    el.textContent = el.getAttribute('data-original-text');
+  });
+  const dict = translations[currentLanguage] || {};
+  const candidates = document.querySelectorAll('h1,h2,h3,h4,p,label,button,option,span,a');
+  candidates.forEach(el => {
+    if (el.children.length) return;
+    const original = (el.getAttribute('data-original-text') || el.textContent).trim();
+    if (!el.hasAttribute('data-original-text')) el.setAttribute('data-original-text', original);
+    if (dict[original]) el.textContent = dict[original];
+  });
+  document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(el => {
+    if (!el.dataset.originalPlaceholder) el.dataset.originalPlaceholder = el.placeholder;
+  });
+}
+function setLanguage(code){ applyLanguage(code); }
+function enterPortal(method){
+  selectedAccessMethod = method;
+  const entry = $('entryPage'), app = $('mainApp');
+  if (!entry || !app) { alert('The application could not open. Please reload this page in Chrome.'); return; }
+  entry.classList.add('hidden-app');
+  app.classList.remove('hidden-app');
+  app.style.display = 'block';
+  const overviewText = document.querySelector('#overview .heading p');
+  if(overviewText){
+    overviewText.textContent = 'Access method: ' + method +
+      '. Use the services below to register pilgrims, report missing or found persons, and coordinate reunification.';
+  }
+  showTab('overview');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+window.enterPortal = enterPortal;
+window.setLanguage = setLanguage;
+
+const makeId=(prefix)=>prefix+'-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(data)); } catch(e) {
+    console.warn('Legacy localStorage backup unavailable; IndexedDB remains the primary local store.', e);
+  }
+  persistDatabase();
+  refresh();
+}
+function showTab(tab){document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===tab));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));if(tab==='cases')renderCases();if(tab==='dashboard')renderNotifications();window.scrollTo({top:document.querySelector('.nav').offsetTop-10,behavior:'smooth'})}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+// Optional production endpoint: configure this to a secure backend that accepts multipart
+// field "photo" and returns JSON {"url":"https://..."}. The server must validate, virus-scan,
+// convert uncommon formats (HEIC/TIFF/etc.) and store originals outside the browser.
+const PHOTO_UPLOAD_ENDPOINT = '';
+// Cache each selected photo so preview + form submit do not decode it twice.
+const photoCache = new WeakMap();
+function decodeImageFile(file){
+  return new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{URL.revokeObjectURL(url);resolve(img)};
+    img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('This browser cannot decode this image format.'))};
+    img.src=url;
+  });
+}
+async function readPhoto(input){
+  const file=input.files&&input.files[0];if(!file)return '';
+  const cached=photoCache.get(input);if(cached&&cached.file===file)return cached.data;
+  const looksLikeImage=(file.type||'').startsWith('image/')||/\.(jpe?g|png|gif|webp|bmp|avif|heic|heif|tiff?)$/i.test(file.name);
+  if(!looksLikeImage)throw Error('దయచేసి ఫోటో ఫైల్‌ను ఎంచుకోండి.');
+  if(PHOTO_UPLOAD_ENDPOINT){
+    const body=new FormData();body.append('photo',file,file.name);
+    const response=await fetch(PHOTO_UPLOAD_ENDPOINT,{method:'POST',body,credentials:'same-origin'});
+    if(!response.ok)throw Error('Photo upload server failed ('+response.status+').');
+    const result=await response.json();if(!result.url)throw Error('Upload server must return a photo URL.');
+    const dataUrl=String(result.url);photoCache.set(input,{file,data:dataUrl});return dataUrl;
+  }
+  let source=null,bitmap=null;
+  try{
+    // Try browser bitmap decoder first, then the normal HTML image decoder.
+    if('createImageBitmap' in window){try{bitmap=await createImageBitmap(file);source=bitmap}catch(e){}}
+    if(!source)source=await decodeImageFile(file);
+    const w=source.width||source.naturalWidth,h=source.height||source.naturalHeight;
+    if(!w||!h)throw Error('Image dimensions could not be read.');
+    // Small, consistent local preview/storage size helps prevent localStorage quota failures.
+    const maxSide=900,scale=Math.min(1,maxSide/Math.max(w,h));
+    const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
+    const ctx=canvas.getContext('2d');if(!ctx)throw Error('Image processing is unavailable in this browser.');
+    ctx.drawImage(source,0,0,canvas.width,canvas.height);
+    let quality=.68,output=canvas.toDataURL('image/jpeg',quality);
+    while(output.length>1_200_000&&quality>.4){quality-=.08;output=canvas.toDataURL('image/jpeg',quality)}
+    if(output.length>1_200_000)throw Error('This device cannot compress the selected image enough for local demo storage. Use a hosted server upload.');
+    photoCache.set(input,{file,data:output});return output;
+  }catch(err){
+    throw Error('ఫోటోను ఈ బ్రౌజర్ చదవలేకపోయింది. JPG/PNG వంటి బ్రౌజర్‌కు అనుకూలమైన ఫోటోను ప్రయత్నించండి. HEIC/TIFF లేదా ఇతర ప్రత్యేక ఫార్మాట్లకు సర్వర్ image-conversion అవసరం. '+(err.message||''));
+  }finally{try{bitmap?.close?.()}catch(e){}}
+}
+function bindPreview(inputId,previewId){$(inputId).addEventListener('change',async()=>{
+ try{const src=await readPhoto($(inputId));const img=$(previewId);img.src=src;img.hidden=!src}
+ catch(e){photoCache.delete($(inputId));$(inputId).value='';alert(e.message)}
+})}
+['pPhoto','mPhoto','fPhoto'].forEach((id,i)=>bindPreview(id,['pPreview','mPreview','fPreview'][i]));
+function clearPreview(id){$(id).src='';$(id).hidden=true;const inputId={pPreview:'pPhoto',mPreview:'mPhoto',fPreview:'fPhoto'}[id];if(inputId)photoCache.delete($(inputId))}
+$('regForm').addEventListener('submit',async e=>{e.preventDefault();try{const photo=await readPhoto($('pPhoto'));registrationBatch.push({id:makeId('P'),name:$('pName').value.trim(),age:Number($('pAge').value),parent:$('pParent').value.trim(),parentPhone:$('pParentPhone').value.trim(),photo,created:new Date().toISOString()});renderBatch();e.target.reset();clearPreview('pPreview')}catch(err){alert(err.message)}});
+function renderBatch(){$('batchList').innerHTML=registrationBatch.length?registrationBatch.map((p,i)=>`<div class="batch-item"><span><b>${i+1}. ${esc(p.name)}</b> • Age ${p.age} • ${p.photo?'📷 Photo added':'No photo'}</span><button class="btn red" type="button" onclick="removeBatch(${i})">Remove</button></div>`).join(''):'<span style="font-size:11px;color:#64748b">No pilgrims added yet.</span>'}
+function removeBatch(i){registrationBatch.splice(i,1);renderBatch()}
+function clearBatch(){registrationBatch=[];renderBatch();$('qrOutput').style.display='none'}
+function saveRegistrationBatch(){if(!registrationBatch.length){alert('Add at least one pilgrim first.');return}data.pilgrims.push(...registrationBatch);const saved=[...registrationBatch];registrationBatch=[];try{save()}catch(e){data.pilgrims=data.pilgrims.filter(p=>!saved.some(x=>x.id===p.id));return}renderBatch();const cards=$('qrCards');cards.innerHTML='';saved.forEach((p,i)=>{const card=document.createElement('div');card.className='qr-card';const title=document.createElement('b');title.textContent=p.name;const qr=document.createElement('div');const info=document.createElement('div');info.style.cssText='font-size:10px;color:#475569;overflow-wrap:anywhere';info.textContent='Pilgrim ID: '+p.id;const dl=document.createElement('button');dl.className='btn light';dl.textContent='Download QR image';dl.onclick=()=>downloadQR(qr,p);card.append(title,qr,info,dl);cards.append(card);if(window.QRCode)new QRCode(qr,{text:p.id,width:150,height:150});else qr.textContent=p.id});$('qrOutput').style.display='block';$('qrOutput').scrollIntoView({behavior:'smooth'})}
+function downloadQR(box,p){const c=box.querySelector('canvas'),im=box.querySelector('img'),url=c?c.toDataURL('image/png'):im?.src;if(!url){alert('QR code is not ready.');return}const a=document.createElement('a');a.href=url;a.download='pilgrim-'+p.id+'.png';a.click()}
+$('missingForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ try{
+  const photo=await readPhoto($('mPhoto'));
+  if(!photo){alert('Please add a photograph for the missing-person report.');return}
+  const missing={id:makeId('CASE'),type:'Missing',name:$('mName').value.trim(),age:Number($('mAge').value),parent:$('mParent').value.trim(),contact:$('mContact').value.trim(),place:$('mLocation').value.trim(),desk:$('mDesk').value,photo,notes:$('mNotes').value.trim(),status:'Open',created:new Date().toISOString(),matches:[]};
+  data.cases.push(missing);
+  const matches=linkAndNotifyForNewCase(missing);
+  save();
+  e.target.reset();clearPreview('mPreview');
+  $('missingMatchResult').innerHTML=matches.length
+   ? `<div class="hint warning"><b>${matches.length} possible found-report match(es) detected.</b> An in-app parent alert has been added for ${esc(missing.contact)}. Open the Notification Centre to review the SMS draft. Staff verification is required.</div>`
+   : '<div class="hint">Missing report saved. No existing found report matched the available name, age and registered pilgrim details. The system will check again when a new found report is submitted.</div>';
+  alert(matches.length?'Possible match found. Parent alert added to Notification Centre.':'Missing report saved.');
+  showTab(matches.length?'dashboard':'cases');
+ }catch(err){alert(err.message)}
+});
+function setFoundMode(mode){foundMode=mode;$('qrModeBtn').classList.toggle('selected',mode==='qr');$('manualModeBtn').classList.toggle('selected',mode==='manual');$('foundScannerArea').hidden=mode!=='qr';if(mode==='manual'){stopFoundScanner();resetFoundAutoFill()}}
+function showScanMessage(message){$('foundScanResult').hidden=false;$('foundScanResult').textContent=message}
+function extractPilgrimId(raw){
+  const value=String(raw||'').trim();
+  if(!value)return '';
+  // QR labels created by this app contain the pilgrim ID directly. Also accept URL/query payloads.
+  try{const u=new URL(value);const candidate=u.searchParams.get('id')||u.searchParams.get('pilgrimId')||u.searchParams.get('pid');if(candidate)return candidate.trim()}catch(e){}
+  const match=value.match(/(?:pilgrim(?:\s*id)?\s*[:=#-]\s*)?((?:P|PILGRIM)-[A-Z0-9-]+)/i);
+  return match?match[1].trim():value;
+}
+function resetFoundAutoFill(){
+  document.querySelectorAll('#foundForm .person-data, #foundForm .found-extra').forEach(el=>el.hidden=false);
+  $('fAutoProfile').hidden=true;$('fAutoProfileText').textContent='';
+}
+function acceptScannedCode(txt){
+  const id=extractPilgrimId(txt);$('fLink').value=id;
+  const pilgrim=data.pilgrims.find(p=>String(p.id).trim().toLowerCase()===id.toLowerCase());
+  if(!pilgrim){resetFoundAutoFill();showScanMessage('QR scanned, but this ID is not in the registrations saved on this device. Use the same registered device/database or enter details manually. Scanned ID: '+id);return}
+  $('fName').value=pilgrim.name||'';$('fAge').value=pilgrim.age??'';$('fGuardian').value=pilgrim.parent||'';$('fGuardianPhone').value=pilgrim.parentPhone||'';
+  if(!$('fLocation').value)$('fLocation').value='Authorized helpdesk — confirm exact location';
+  document.querySelectorAll('#foundForm .person-data, #foundForm .found-extra').forEach(el=>el.hidden=true);
+  $('fAutoProfile').hidden=false;
+  $('fAutoProfileText').textContent=[pilgrim.name||'Name unavailable',pilgrim.age!=null?'Age: '+pilgrim.age:'',pilgrim.parent?'Guardian: '+pilgrim.parent:'',pilgrim.parentPhone?'Guardian phone: '+pilgrim.parentPhone:'','Pilgrim ID: '+pilgrim.id].filter(Boolean).join(' • ');
+  showScanMessage('QR scanned successfully. Registered details are filled automatically. Upload the found-person photo, then submit.');
+}
+let nativeQrStream=null,nativeQrFrame=0;
+async function ensureQrLibrary(){
+  if(typeof window.Html5Qrcode!=='undefined')return true;
+  const urls=['https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js','https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js'];
+  for(const src of urls){
+    try{await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=reject;document.head.appendChild(script)});if(typeof window.Html5Qrcode!=='undefined')return true}catch(e){}
+  }
+  return false;
+}
+function cameraErrorText(e){
+  const n=e&&e.name||'';
+  if(n==='NotAllowedError'||n==='PermissionDeniedError'||n==='SecurityError')return 'Camera permission was blocked. In Chrome, open Site settings → Camera → Allow, then reload this page.';
+  if(n==='NotFoundError'||n==='DevicesNotFoundError')return 'No camera was found on this device. Check that a camera is available.';
+  if(n==='NotReadableError'||n==='TrackStartError')return 'The camera is busy in another app. Close Camera/WhatsApp/video-call apps and try again.';
+  if(n==='OverconstrainedError'||n==='ConstraintNot satisfied')return 'The rear camera could not be selected. Try the front camera or use QR image upload.';
+  if(n==='TypeError')return 'The browser did not provide camera access. Open this website in updated Chrome over HTTPS.';
+  return (e&&e.message)||'Unknown camera error';
+}
+async function startFoundScanner(){
+  await stopFoundScanner();
+  $('foundReader').innerHTML='';
+  if(!window.isSecureContext||!navigator.mediaDevices||typeof navigator.mediaDevices.getUserMedia!=='function'){
+    showScanMessage('Camera access is blocked in this page context. Publish/open this website using HTTPS (for example, a secure hosted website) and open it in Chrome. A downloaded HTML file opened directly from Files may not be allowed to use the camera. QR image upload and manual ID remain available.');
+    return;
+  }
+  window.__pilgrimQrLibraryError='';
+  showScanMessage('Requesting camera permission… Please allow camera access if Chrome asks.');
+  // Try the HTML5 scanner first. Passing facingMode directly avoids camera enumeration
+  // failures seen on some Android devices before permission has been granted.
+  const libraryReady=await ensureQrLibrary();
+  if(libraryReady&&typeof window.Html5Qrcode!=='undefined'){
+    try{
+      foundScanner=new window.Html5Qrcode('foundReader',{verbose:false,useBarCodeDetectorIfSupported:true});
+      await foundScanner.start(
+        {facingMode:'environment'},
+        {fps:12,qrbox:(w,h)=>{const side=Math.max(160,Math.floor(Math.min(w,h)*.72));return {width:Math.min(side,w),height:Math.min(side,h)}},aspectRatio:1.0},
+        async txt=>{acceptScannedCode(txt);await stopFoundScanner()},
+        ()=>{}
+      );
+      showScanMessage('Rear camera is active. Hold the complete pilgrim QR code steady inside the scanning frame.');
+      return;
+    }catch(e){
+      const msg=cameraErrorText(e);
+      try{if(foundScanner){try{await foundScanner.stop()}catch(_){}try{foundScanner.clear()}catch(_){}}}catch(_){}
+      foundScanner=null;
+      $('foundReader').innerHTML='';
+      // Continue to the native camera fallback; preserve the first error for diagnostics.
+      window.__pilgrimQrLibraryError=msg;
+    }
+  }
+  if(!('BarcodeDetector' in window)){
+    showScanMessage('This browser does not have a supported live QR decoder. Update Google Chrome and try again. '+(window.__pilgrimQrLibraryError||'')+' You can still upload a QR image or enter the ID manually.');
+    return;
+  }
+  try{
+    const detector=new BarcodeDetector({formats:['qr_code']});
+    const video=document.createElement('video');
+    video.setAttribute('playsinline','');video.autoplay=true;video.muted=true;
+    video.style.cssText='display:block;width:100%;max-width:430px;min-height:220px;object-fit:cover;border-radius:10px;background:#111';
+    $('foundReader').appendChild(video);
+    let stream;
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
+    }catch(firstCameraError){
+      // Some phones reject the rear-camera constraint; retry with any available camera.
+      stream=await navigator.mediaDevices.getUserMedia({audio:false,video:true});
+    }
+    nativeQrStream=stream;
+    video.srcObject=stream;
+    await new Promise((resolve,reject)=>{video.onloadedmetadata=()=>resolve();video.onerror=()=>reject(new Error('Camera video could not be loaded.'))});
+    await video.play();
+    let busy=false;
+    const scan=async()=>{
+      if(!nativeQrStream)return;
+      if(video.readyState>=2&&!busy){
+        busy=true;
+        try{const codes=await detector.detect(video);if(codes.length){acceptScannedCode(codes[0].rawValue);await stopFoundScanner();return}}
+        catch(e){}
+        finally{busy=false}
+      }
+      if(nativeQrStream)nativeQrFrame=requestAnimationFrame(scan);
+    };
+    showScanMessage('Camera is active. Hold the full QR code steady inside the frame.');
+    nativeQrFrame=requestAnimationFrame(scan);
+  }catch(e){
+    await stopFoundScanner();
+    const detail=cameraErrorText(e);
+    showScanMessage('Could not start the camera. '+detail+' '+(window.__pilgrimQrLibraryError?'Scanner fallback: '+window.__pilgrimQrLibraryError:'')+' Make sure this page is HTTPS, allow Camera permission, and close other apps using the camera.');
+  }
+}
+async function stopFoundScanner(){
+  if(foundScanner){const scanner=foundScanner;foundScanner=null;try{if(scanner.isScanning)await scanner.stop()}catch(e){}try{scanner.clear()}catch(e){}}
+  if(nativeQrFrame){cancelAnimationFrame(nativeQrFrame);nativeQrFrame=0;}
+  if(nativeQrStream){nativeQrStream.getTracks().forEach(t=>t.stop());nativeQrStream=null;}
+}
+$('foundForm').addEventListener('reset',()=>{setTimeout(resetFoundAutoFill,0)});
+$('qrImageInput').addEventListener('change',async()=>{
+  const file=$('qrImageInput').files&&$('qrImageInput').files[0];if(!file)return;
+  if(!(file.type||'').startsWith('image/')&&!/\.(jpe?g|png|gif|webp|bmp|avif|heic|heif|tiff?)$/i.test(file.name)){showScanMessage('Please choose an image file containing the QR code.');return}
+  showScanMessage('Reading the selected QR image…');
+  let imageScanner=null;
+  try{
+    await ensureQrLibrary();
+    let decoded='';
+    if('BarcodeDetector' in window){
+      try{const detector=new BarcodeDetector({formats:['qr_code']});const bitmap=await createImageBitmap(file);const codes=await detector.detect(bitmap);bitmap.close?.();if(codes.length)decoded=codes[0].rawValue}catch(e){}
+    }
+    if(!decoded&&typeof window.Html5Qrcode!=='undefined'){
+      imageScanner=new window.Html5Qrcode('foundReader',{verbose:false});
+      decoded=await imageScanner.scanFile(file,true);
+    }
+    if(decoded)acceptScannedCode(decoded);
+    else showScanMessage('Could not read a QR code from this image. Choose a sharp, straight photo showing the full QR code, or type the pilgrim ID manually.');
+  }catch(e){showScanMessage('Could not read this QR image. Try a clearer image or enter the pilgrim ID manually.');}
+  finally{if(imageScanner){try{imageScanner.clear()}catch(e){}}$('qrImageInput').value='';}
+});
+function normalize(s){return String(s||'').normalize('NFKC').trim().toLocaleLowerCase().replace(/[^\p{L}\p{N} ]/gu,'').replace(/\s+/g,' ')}
+function isPossiblePair(missing,found){
+ if(!missing||!found||missing.type!=='Missing'||found.type!=='Found'||missing.status==='Reunited')return false;
+ const linked=data.pilgrims.find(p=>String(p.id||'').trim().toLowerCase()===String(found.link||'').trim().toLowerCase());
+ const missingName=normalize(missing.name);
+ const registeredName=normalize(linked?.name);
+ if(linked&&missingName&&registeredName&&missingName===registeredName)return true;
+ const foundName=normalize(found.name);
+ const agesKnown=missing.age!==null&&missing.age!==''&&found.age!==null&&found.age!==''&&Number.isFinite(Number(missing.age))&&Number.isFinite(Number(found.age));
+ return !!(missingName&&foundName&&missingName===foundName&&agesKnown&&Math.abs(Number(missing.age)-Number(found.age))<=2);
+}
+function linkAndNotifyForNewCase(newCase){
+ const pairs=[];
+ const candidates=newCase.type==='Missing'
+  ? data.cases.filter(c=>c.type==='Found')
+  : data.cases.filter(c=>c.type==='Missing'&&c.status!=='Reunited');
+ for(const other of candidates){
+  const missing=newCase.type==='Missing'?newCase:other;
+  const found=newCase.type==='Found'?newCase:other;
+  if(!isPossiblePair(missing,found))continue;
+  missing.matches=Array.isArray(missing.matches)?missing.matches:[];
+  found.matches=Array.isArray(found.matches)?found.matches:[];
+  if(!missing.matches.includes(found.id))missing.matches.push(found.id);
+  if(!found.matches.includes(missing.id))found.matches.push(missing.id);
+  if(!data.notifications.some(n=>n.foundId===found.id&&n.missingId===missing.id)){
+   data.notifications.push({
+    id:makeId('ALERT'),foundId:found.id,missingId:missing.id,
+    parent:missing.parent||'Parent / reporter',phone:missing.contact||'',
+    created:new Date().toISOString(),status:'In-app alert created — SMS draft available; not sent'
+   });
+  }
+  pairs.push({missing,found});
+ }
+ newCase.matches=Array.isArray(newCase.matches)?newCase.matches:[];
+ return pairs;
+}
+$('foundForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ try{
+  const photo=await readPhoto($('fPhoto'));
+  const found={id:makeId('CASE'),type:'Found',name:$('fName').value.trim(),age:$('fAge').value?Number($('fAge').value):null,link:$('fLink').value.trim(),guardian:$('fGuardian').value.trim(),guardianPhone:$('fGuardianPhone').value.trim(),place:$('fLocation').value.trim(),volunteer:$('fVolunteer').value.trim(),photo,notes:$('fNotes').value.trim(),status:'Awaiting verification',created:new Date().toISOString(),matches:[]};
+  data.cases.push(found);
+  const matches=linkAndNotifyForNewCase(found);
+  save();e.target.reset();clearPreview('fPreview');resetFoundAutoFill();
+  $('foundMatchResult').innerHTML=matches.length
+   ? `<div class="hint warning"><b>${matches.length} possible missing-report match(es) detected.</b> Parent in-app alert(s) have been added to the Notification Centre. The parent phone number is included where available; use the SMS draft to contact them. Staff verification is required.</div>`
+   : '<div class="hint">Found report saved. No matching missing report was identified. The system will check again when a matching missing report is submitted.</div>';
+  showTab(matches.length?'dashboard':'cases');
+ }catch(err){alert(err.message)}
+});
+function renderCases(){const active=data.cases.filter(c=>c.status!=='Reunited');$('caseRows').innerHTML=active.length?active.map(c=>{const matches=c.type==='Missing'?data.cases.filter(f=>f.type==='Found'&&(f.matches||[]).includes(c.id)):data.cases.filter(m=>(c.matches||[]).includes(m.id));return `<tr><td>${esc(c.id)}</td><td>${esc(c.type)}</td><td>${esc(c.name||c.link||'Not provided')}</td><td>${esc(c.place||c.desk||'—')}</td><td>${matches.length?matches.map(x=>esc(x.name||x.id)).join(', '):'—'}</td><td><span class="pill info">${esc(c.status)}</span></td><td><button class="btn light" onclick="viewCase('${c.id}')">View</button> <button class="btn green" onclick="markReunited('${c.id}')">Mark reunited</button></td></tr>`}).join(''):'<tr><td colspan="7">No active cases.</td></tr>';$('reunitedRows').innerHTML=data.cases.filter(c=>c.status==='Reunited').map(c=>`<tr><td>${esc(c.id)}</td><td>${esc(c.name||'Not provided')}</td><td>${esc(c.guardian||c.parent||c.contact||c.guardianPhone||'—')}</td><td>${c.closed?new Date(c.closed).toLocaleString():'—'}</td><td><span class="pill ok">Reunited</span></td></tr>`).join('')||'<tr><td colspan="5">No reunification records yet.</td></tr>'}
+function photoBlock(c,label){return c&&c.photo?`<div style="flex:1;min-width:180px"><b>${esc(label)}</b><img src="${c.photo}" alt="${esc(label)} photo" style="display:block;width:100%;max-width:260px;max-height:260px;object-fit:contain;background:#f8fafc;border:1px solid #dfe6ee;border-radius:9px;margin-top:8px"></div>`:`<div style="flex:1;min-width:180px"><b>${esc(label)}</b><p>No photo uploaded.</p></div>`}
+function viewCase(cid){
+ const c=data.cases.find(x=>x.id===cid);if(!c)return;
+ const linkedIds=c.type==='Missing'?data.cases.filter(f=>(f.matches||[]).includes(c.id)).map(f=>f.id):(c.matches||[]);
+ const peers=linkedIds.map(id=>data.cases.find(x=>x.id===id)).filter(Boolean);
+ const review=$('caseReview'),content=$('caseReviewContent');
+ content.innerHTML=`<div class="result"><b>${esc(c.type)} report • ${esc(c.id)}</b><br>Name: ${esc(c.name||'Not provided')} • Age: ${esc(c.age??'Not provided')}<br>Contact: ${esc(c.contact||c.guardianPhone||'Not provided')}<br>Location: ${esc(c.place||c.desk||'—')}<br>Status: ${esc(c.status)}</div>`+
+ `<div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:12px">${photoBlock(c,'Selected report photo')}${peers.map((peer,i)=>photoBlock(peer,'Possible matching report photo '+(i+1))).join('')}</div>`+
+ `<p style="font-size:11px;color:#815b0b;line-height:1.5">Photos are displayed side-by-side for authorized staff to review manually. The system does not identify people by facial recognition. Verify identity and guardian relationship using approved procedures.</p>`+
+ peers.map(peer=>{const missing=c.type==='Missing'?c:peer;const found=c.type==='Found'?c:peer;const phone=missing.contact||'';const foundLocation=found.place||'Not provided';const msg=`Pilgrim Sahayata: A possible found-person report may match missing report ${missing.id}. Reported found location: ${foundLocation}. Please contact the authorized helpdesk and verify the details with staff before travelling. This is not confirmation of identity.`;return `<div class="result"><b>Possible match: ${esc(peer.name||peer.id)}</b><br>Missing report contact: ${esc(phone||'Not available')}<br>Found location: <b>${esc(foundLocation)}</b><br>${phone?`<a class="btn light" style="display:inline-block;margin-top:8px;text-decoration:none" href="sms:${encodeURIComponent(phone)}?body=${encodeURIComponent(msg)}">Open SMS draft with location</a>`:'No phone number available.'}</div>`}).join('')||'<div class="hint">No linked report is currently available. Staff can compare any relevant open report manually.</div>';
+ review.hidden=false;review.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function markReunited(cid){const c=data.cases.find(x=>x.id===cid);if(!c)return;if(!confirm('Confirm that authorized staff have verified identity and guardian relationship and completed the safe handover?'))return;c.status='Reunited';c.closed=new Date().toISOString();save();renderCases()}
+function renderNotifications(){const html=data.notifications.length?[...data.notifications].reverse().map(n=>{const m=data.cases.find(c=>c.id===n.missingId),f=data.cases.find(c=>c.id===n.foundId);const phone=m?.contact||n.phone||'';const foundLocation=f?.place||'Not provided';const smsBody=`Pilgrim Sahayata: A possible found-person report may match missing report ${n.missingId} for ${m?.name||'your family member'}. Reported found location: ${foundLocation}. Please contact the authorized helpdesk and verify the details with staff before travelling. This is not confirmation of identity.`;return `<div class="result"><b>🔔 Parent alert — possible match (verification required)</b><br>Missing report: ${esc(m?.name||n.missingId)}<br>Found report: ${esc(f?.name||n.foundId)}<br>Found location: <b>${esc(foundLocation)}</b><br>Parent / reporter: ${esc(m?.parent||n.parent||'Not provided')}<br>Parent phone: <b>${esc(phone||'Not available')}</b><br>${phone?`<a class="btn light" style="display:inline-block;margin-top:7px;text-decoration:none" href="sms:${encodeURIComponent(phone)}?body=${encodeURIComponent(smsBody)}">Open SMS draft with location</a>`:'<small>Parent phone number is missing from the missing report.</small>'}<br><small>${new Date(n.created).toLocaleString()} • ${esc(n.status)} • On-device website notification</small></div>`}).join(''):'<div class="result">No parent notifications yet. A notification will appear here when a possible match is found.</div>';$('notificationList').innerHTML=html;$('overviewNotificationList').innerHTML=html;$('overviewNotificationCount').textContent=data.notifications.length+' alert'+(data.notifications.length===1?'':'s')}
+function refresh(){$('sReg').textContent=data.pilgrims.length;$('sMiss').textContent=data.cases.filter(c=>c.type==='Missing'&&c.status!=='Reunited').length;$('sFound').textContent=data.cases.filter(c=>c.type==='Found').length;$('sReunited').textContent=data.cases.filter(c=>c.status==='Reunited').length;$('sMatches').textContent=data.notifications.length;$('sNotifications').textContent=data.notifications.length;renderNotifications();if($('cases').classList.contains('active'))renderCases()}
+function exportData(){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pilgrim-sahayata-demo-data.json';a.click();URL.revokeObjectURL(a.href)}
+function clearDemo(){if(!confirm('Delete all demonstration records saved in this browser?'))return;data={pilgrims:[],cases:[],notifications:[]};save();registrationBatch=[];renderBatch();$('qrOutput').style.display='none';$('foundMatchResult').innerHTML='';$('caseReview').hidden=true}
+refresh();renderBatch();
+restoreDatabase();
+
+// Bind entry controls explicitly as well as retaining inline fallbacks.
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('[data-access-method]').forEach(btn => {
+    btn.addEventListener('click', () => enterPortal(btn.getAttribute('data-access-method')));
+  });
+  const lang = $('languageSelect');
+  if (lang) {
+    lang.addEventListener('change', () => setLanguage(lang.value));
+    applyLanguage(lang.value || 'en');
+  }
+});
+
+</script>
+</body></html>
